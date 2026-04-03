@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}새 자서전 - 내 인생 이야기{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card" style="max-width: 540px;">
+        <h1 class="auth-title">새 자서전 시작하기</h1>
+        <p class="form-desc">자서전의 기본 정보를 입력해 주세요.</p>
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="author_name">성함</label>
+                <input type="text" id="author_name" name="author_name" required autofocus
+                       placeholder="자서전에 표시될 이름을 입력하세요">
+            </div>
+            <div class="form-group">
+                <label for="title">자서전 제목</label>
+                <input type="text" id="title" name="title" value="나의 자서전"
+                       placeholder="예: 나의 이야기, 은혜의 발자취">
+            </div>
+            <div class="form-group">
+                <label for="birth_year">출생연도</label>
+                <input type="number" id="birth_year" name="birth_year"
+                       placeholder="예: 1960" min="1900" max="2010">
+            </div>
+            <div class="form-group">
+                <label for="purpose">자서전의 목적</label>
+                <select id="purpose" name="purpose">
+                    <option value="family">가족 기록 - 가족과 후손을 위한 기록</option>
+                    <option value="community">교회/공동체 헌정 - 공동체에 남기는 이야기</option>
+                    <option value="publish">출판 계획 - 책으로 출간할 계획</option>
+                    <option value="personal">개인 성찰 - 나 자신을 위한 돌아봄</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="faith_background">신앙 또는 삶의 가치관 배경</label>
+                <select id="faith_background" name="faith_background">
+                    <option value="christian">기독교 (개신교)</option>
+                    <option value="catholic">천주교</option>
+                    <option value="buddhist">불교</option>
+                    <option value="none">무교 / 일반</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="chapter_count">챕터 수</label>
+                <select id="chapter_count" name="chapter_count">
+                    <option value="7" selected>7챕터 (기본 - 유년기~유산)</option>
+                    <option value="5">5챕터 (간결하게)</option>
+                    <option value="6">6챕터</option>
+                </select>
+                <span style="font-size:13px; color:var(--text-muted); margin-top:4px;">
+                    챕터는 시간순으로 유년기, 청소년기, 청년기, 도전기, 성장기, 성숙기, 유산으로 구성됩니다.
+                </span>
+            </div>
+            <button type="submit" class="btn btn-full">자서전 시작하기</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

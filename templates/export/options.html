@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}내보내기 - {{ project['title'] }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <a href="{{ url_for('project.overview', project_id=project['id']) }}" class="back-link" style="display:block;margin-bottom:8px;">← 대시보드로 돌아가기</a>
+            <h1>자서전 내보내기</h1>
+        </div>
+    </div>
+
+    <div class="export-status">
+        <p>작성 완료: {{ completed }} / {{ total }} 챕터</p>
+        {% if completed == 0 %}
+            <p class="text-muted" style="margin-top:8px;">아직 작성된 챕터가 없습니다. 먼저 인터뷰와 초안 생성을 진행해 주세요.</p>
+        {% endif %}
+    </div>
+
+    <div class="export-options" style="margin-top:32px; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:24px;">
+        <!-- DOCX -->
+        <div class="project-card" style="text-align:center; padding:36px;">
+            <h2 style="font-size:20px; margin-bottom:12px;">Word 문서 (DOCX)</h2>
+            <p style="color:var(--text-light); font-size:14px; margin-bottom:24px;">
+                표지, 목차, 본문이 포함된<br>
+                Word 문서로 내보냅니다.<br>
+                다운로드 후 추가 편집이 가능합니다.
+            </p>
+            {% if completed > 0 %}
+                <form method="POST" action="{{ url_for('export.export_docx', project_id=project['id']) }}">
+                    <button type="submit" class="btn">DOCX 다운로드</button>
+                </form>
+            {% else %}
+                <button class="btn btn-disabled" disabled>작성된 챕터가 없습니다</button>
+            {% endif %}
+        </div>
+
+        <!-- PDF (브라우저 인쇄) -->
+        <div class="project-card" style="text-align:center; padding:36px;">
+            <h2 style="font-size:20px; margin-bottom:12px;">PDF 저장</h2>
+            <p style="color:var(--text-light); font-size:14px; margin-bottom:24px;">
+                미리보기 페이지에서<br>
+                브라우저의 인쇄 기능으로<br>
+                PDF로 저장할 수 있습니다.
+            </p>
+            {% if completed > 0 %}
+                <a href="{{ url_for('editor.preview', project_id=project['id']) }}" class="btn btn-outline">
+                    미리보기 열기
+                </a>
+            {% else %}
+                <button class="btn btn-disabled" disabled>작성된 챕터가 없습니다</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

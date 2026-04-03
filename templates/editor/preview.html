@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}미리보기: {{ project['title'] }} - 내 인생 이야기{% endblock %}
+
+{% block extra_css %}
+<style>
+    .preview-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 24px;
+    }
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .preview-actions { display: flex; gap: 12px; }
+    .preview-title-page {
+        text-align: center;
+        padding: 60px 0;
+        border-bottom: 2px solid var(--border);
+        margin-bottom: 40px;
+    }
+    .preview-book-title {
+        font-family: var(--font-serif);
+        font-size: 36px;
+        margin-bottom: 16px;
+        color: var(--primary);
+    }
+    .preview-author {
+        font-size: 20px;
+        color: var(--text-light);
+    }
+    .preview-chapter {
+        margin-bottom: 48px;
+        page-break-before: always;
+    }
+    .preview-chapter:first-of-type {
+        page-break-before: avoid;
+    }
+    .preview-chapter-number {
+        font-size: 14px;
+        color: var(--primary);
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+    .preview-chapter-title {
+        font-family: var(--font-serif);
+        font-size: 24px;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+    .preview-content {
+        font-size: 16px;
+        line-height: 2;
+        white-space: pre-wrap;
+        font-family: var(--font-sans);
+    }
+    .preview-empty {
+        color: var(--text-muted);
+        font-style: italic;
+        padding: 20px 0;
+    }
+    .preview-toc {
+        margin-bottom: 48px;
+        padding: 24px;
+        background: var(--bg-card);
+        border-radius: var(--radius);
+    }
+    .preview-toc h2 {
+        font-size: 18px;
+        margin-bottom: 16px;
+        color: var(--primary);
+    }
+    .preview-toc-item {
+        display: block;
+        padding: 8px 0;
+        font-size: 15px;
+        color: var(--text);
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .preview-toc-item:last-child { border-bottom: none; }
+    .preview-toc-item:hover { color: var(--primary); text-decoration: none; }
+
+    @media print {
+        .navbar, .footer, .preview-header, .preview-toc { display: none; }
+        .preview-container { padding: 0; max-width: 100%; }
+        .preview-title-page { padding: 120px 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="preview-container">
+    <div class="preview-header">
+        <a href="{{ url_for('project.overview', project_id=project['id']) }}" class="back-link">← 대시보드로 돌아가기</a>
+        <div class="preview-actions">
+            <button class="btn btn-small btn-outline" onclick="window.print()">인쇄 / PDF 저장</button>
+            <a href="{{ url_for('export.export_page', project_id=project['id']) }}" class="btn btn-small">DOCX 내보내기</a>
+        </div>
+    </div>
+
+    <!-- 표지 -->
+    <div class="preview-title-page">
+        <h1 class="preview-book-title">{{ project['title'] }}</h1>
+        <p class="preview-author">{{ project['author_name'] }}</p>
+    </div>
+
+    <!-- 목차 -->
+    <div class="preview-toc">
+        <h2>목차</h2>
+        {% for ch in chapters %}
+            {% if ch['draft_content'] %}
+                <a href="#chapter-{{ ch['id'] }}" class="preview-toc-item">
+                    제{{ ch['chapter_number'] }}장 {{ ch['title'] }}
+                </a>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- 본문 -->
+    {% for ch in chapters %}
+        {% if ch['draft_content'] %}
+            <div class="preview-chapter" id="chapter-{{ ch['id'] }}">
+                <div class="preview-chapter-number">제{{ ch['chapter_number'] }}장</div>
+                <h2 class="preview-chapter-title">{{ ch['title'] }}</h2>
+                <div class="preview-content">{{ ch['draft_content'] }}</div>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {% set has_any = chapters|selectattr('draft_content')|list %}
+    {% if not has_any %}
+        <div class="preview-empty">
+            아직 작성된 챕터가 없습니다. 인터뷰를 진행하고 초안을 생성해 주세요.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

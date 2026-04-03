@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}편집: {{ chapter['title'] }} - 내 인생 이야기{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="editor-container"
+     data-project-id="{{ project['id'] }}"
+     data-chapter-id="{{ chapter['id'] }}"
+     data-chapter-number="{{ chapter['chapter_number'] }}"
+     data-ai-available="{{ 'true' if ai_available else 'false' }}">
+
+    <!-- 상단 바 -->
+    <div class="editor-topbar">
+        <div class="editor-topbar-left">
+            <a href="{{ url_for('project.overview', project_id=project['id']) }}" class="back-link">← 대시보드</a>
+            <span class="editor-chapter-label">제{{ chapter['chapter_number'] }}장</span>
+            <h1 class="editor-title">{{ chapter['title'] }}</h1>
+            {% if chapter['core_theme'] %}
+                <span class="editor-theme">{{ chapter['core_theme'] }}</span>
+            {% endif %}
+        </div>
+        <div class="editor-topbar-right">
+            <select id="version-select" class="version-select">
+                {% for v in versions %}
+                    <option value="{{ v['id'] }}" {% if draft and v['id'] == draft['id'] %}selected{% endif %}>
+                        v{{ v['version'] }} -
+                        {% if v['source'] == 'ai_generated' %}AI 생성
+                        {% elif v['source'] == 'user_edited' %}직접 편집
+                        {% elif v['source'] == 'ai_refined' %}AI 개선
+                        {% endif %}
+                        ({{ v['created_at'][:16] }})
+                    </option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-small" id="btn-save">저장</button>
+        </div>
+    </div>
+
+    <div class="editor-body">
+        <!-- 메인 에디터 -->
+        <div class="editor-main">
+            {% if draft %}
+                <textarea id="editor-content" class="editor-textarea" placeholder="이곳에 글을 작성하세요...">{{ draft['content'] }}</textarea>
+            {% elif has_answers %}
+                <div class="editor-empty" id="editor-empty-state">
+                    <p>아직 초안이 없습니다.</p>
+                    <p>인터뷰 답변을 바탕으로 AI가 초안을 생성하고,<br>
+                    Harness 4개 루브릭으로 품질 평가 후 자동 개선합니다.</p>
+                    {% if ai_available %}
+                        <button class="btn" id="btn-generate-first">AI 파이프라인 실행 (생성+평가+개선)</button>
+                    {% else %}
+                        <p class="text-muted">AI 기능을 사용하려면 ANTHROPIC_API_KEY 환경변수를 설정해 주세요.</p>
+                    {% endif %}
+                    <textarea id="editor-content" class="editor-textarea" style="display:none;" placeholder="직접 글을 작성할 수도 있습니다..."></textarea>
+                </div>
+            {% else %}
+                <div class="editor-empty">
+                    <p>아직 인터뷰 답변이 없습니다.</p>
+                    <a href="{{ url_for('interview.session_page', project_id=project['id'], chapter_id=chapter['id']) }}" class="btn">인터뷰 시작하기</a>
+                </div>
+            {% endif %}
+
+            <!-- Harness 평가 결과 패널 -->
+            <div class="eval-panel" id="eval-panel" style="display:none;">
+                <div class="eval-header">
+                    <h3>Harness 평가 결과</h3>
+                    <span class="eval-verdict" id="eval-verdict"></span>
+                </div>
+                <div class="eval-rubrics">
+                    <div class="eval-rubric">
+                        <span class="rubric-label">서술 풍부도</span>
+                        <span class="rubric-score" id="score-richness">-</span>
+                        <span class="rubric-bar"><span class="rubric-fill" id="fill-richness"></span></span>
+                    </div>
+                    <div class="eval-rubric">
+                        <span class="rubric-label">시간 일관성</span>
+                        <span class="rubric-score" id="score-timeline">-</span>
+                    </div>
+                    <div class="eval-rubric">
+                        <span class="rubric-label">감정 진정성</span>
+                        <span class="rubric-score" id="score-emotion">-</span>
+                        <span class="rubric-bar"><span class="rubric-fill" id="fill-emotion"></span></span>
+                    </div>
+                    <div class="eval-rubric">
+                        <span class="rubric-label">문학적 완성도</span>
+                        <span class="rubric-score" id="score-literary">-</span>
+                        <span class="rubric-bar"><span class="rubric-fill" id="fill-literary"></span></span>
+                    </div>
+                </div>
+                <div class="eval-note" id="eval-note" style="display:none;"></div>
+                <div class="eval-actions" id="eval-actions" style="display:none;">
+                    <button class="btn btn-small" id="btn-auto-improve">자동 개선 실행</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 도우미 패널 -->
+        <div class="ai-panel">
+            <h2 class="ai-panel-title">AI 글쓰기 도우미</h2>
+
+            {% if not ai_available %}
+                <div class="ai-unavailable">
+                    <p>AI 기능을 사용하려면<br>ANTHROPIC_API_KEY를<br>환경변수로 설정해 주세요.</p>
+                </div>
+            {% else %}
+                <!-- 명령어 섹션 -->
+                <div class="ai-section">
+                    <h3>Harness 파이프라인</h3>
+                    <button class="btn btn-small btn-full" id="btn-pipeline"
+                            {% if not has_answers %}disabled title="인터뷰를 먼저 진행해 주세요"{% endif %}>
+                        초안 생성 + 평가 + 자동 개선
+                    </button>
+                </div>
+
+                <div class="ai-section">
+                    <h3>평가</h3>
+                    <button class="btn btn-small btn-full btn-outline" id="btn-evaluate">평가 다시 해줘</button>
+                </div>
+
+                <div class="ai-section">
+                    <h3>이 챕터 다시 써줘</h3>
+                    <button class="btn btn-small btn-full btn-outline" id="btn-rewrite"
+                            {% if not has_answers %}disabled{% endif %}>전체 재작성 + 재평가</button>
+                </div>
+
+                <div class="ai-section">
+                    <h3>문장 다듬기</h3>
+                    <input type="text" id="refine-instruction" class="ai-input"
+                           placeholder="추가 요청 (선택)">
+                    <button class="btn btn-small btn-full btn-outline" id="btn-refine">문장 다듬기</button>
+                </div>
+
+                <div class="ai-section">
+                    <h3>더 자세히 쓰기</h3>
+                    <p class="ai-desc">텍스트를 드래그하여 선택한 후 눌러 주세요.</p>
+                    <button class="btn btn-small btn-full btn-outline" id="btn-expand">선택 부분 확장</button>
+                </div>
+
+                <div class="ai-section">
+                    <h3>톤 변경</h3>
+                    <div class="tone-buttons">
+                        <button class="btn btn-small btn-outline tone-btn" data-tone="따뜻한">따뜻한</button>
+                        <button class="btn btn-small btn-outline tone-btn" data-tone="격식체">격식체</button>
+                        <button class="btn btn-small btn-outline tone-btn" data-tone="문학적">문학적</button>
+                    </div>
+                </div>
+
+                <div class="ai-section">
+                    <h3>수정 요청</h3>
+                    <input type="text" id="modify-instruction" class="ai-input"
+                           placeholder="예: 대화 장면을 추가해 주세요">
+                    <button class="btn btn-small btn-full btn-outline" id="btn-modify">요청대로 수정</button>
+                </div>
+            {% endif %}
+
+            <div class="ai-section">
+                <h3>바로가기</h3>
+                <a href="{{ url_for('interview.session_page', project_id=project['id'], chapter_id=chapter['id']) }}"
+                   class="btn btn-small btn-full btn-outline">인터뷰 수정하기</a>
+                <a href="{{ url_for('interview.session_page', project_id=project['id'], chapter_id=chapter['id']) }}#more"
+                   class="btn btn-small btn-full btn-outline" style="margin-top:8px;">질문 더 해줘</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}인터뷰: {{ chapter['title'] }} - 내 인생 이야기{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="interview-container" id="interview-app"
+     data-project-id="{{ project['id'] }}"
+     data-chapter-id="{{ chapter['id'] }}"
+     data-chapter-number="{{ chapter['chapter_number'] }}"
+     data-chapter-title="{{ chapter['title'] }}"
+     data-ai-available="{{ 'true' if ai_available else 'false' }}">
+
+    <!-- 상단 정보 -->
+    <div class="interview-header">
+        <a href="{{ url_for('project.overview', project_id=project['id']) }}" class="back-link">
+            ← 대시보드로 돌아가기
+        </a>
+        <div class="interview-info">
+            <span class="chapter-label">제{{ chapter['chapter_number'] }}장</span>
+            <h1 class="interview-title">{{ chapter['title'] }}</h1>
+            <p class="interview-desc">{{ chapter['description'] }}</p>
+            {% if chapter['core_theme'] %}
+                <p class="interview-theme">핵심 주제: {{ chapter['core_theme'] }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 따뜻한 도입 멘트 -->
+    <div class="interview-intro" id="interview-intro">
+        <div class="intro-card">
+            <p class="intro-text">
+                이제 {{ chapter['title'] }} 시절 이야기를 들어볼게요.
+                혹시 기억이 잘 안 나셔도 괜찮습니다.
+                떠오르는 것을 자유롭게 말씀해 주세요.
+            </p>
+            <button class="btn" id="btn-start-interview">시작하기</button>
+        </div>
+    </div>
+
+    <!-- 진행 표시 -->
+    <div class="interview-progress" id="interview-progress" style="display:none;">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+        <span class="progress-label" id="progress-label">1 / {{ questions|length }}</span>
+    </div>
+
+    <!-- 질문 카드들 -->
+    <div class="questions-wrapper" id="questions-wrapper" style="display:none;">
+        {% for q in questions %}
+        <div class="question-card" data-index="{{ loop.index0 }}" data-question-id="{{ q['id'] }}">
+            <div class="question-number">질문 {{ loop.index }} / {{ questions|length }}</div>
+            <h2 class="question-text">{{ q['question_text'] }}</h2>
+            {% if q['helper_text'] %}
+                <p class="question-helper">{{ q['helper_text'] }}</p>
+            {% endif %}
+            <textarea class="answer-input"
+                      placeholder="이곳에 답변을 적어 주세요..."
+                      data-question-id="{{ q['id'] }}"
+                      data-question-text="{{ q['question_text'] }}"
+                      rows="6">{{ q['answer_text'] or '' }}</textarea>
+            <div class="save-status" id="save-status-{{ q['id'] }}"></div>
+
+            <!-- 심화 질문 영역 -->
+            <div class="deepening-area" id="deepening-{{ q['id'] }}" style="display:none;">
+                <div class="deepening-empathy" id="empathy-{{ q['id'] }}"></div>
+                <div class="deepening-question" id="deep-q-{{ q['id'] }}"></div>
+                <textarea class="answer-input deepening-input"
+                          placeholder="추가 답변을 적어 주세요..."
+                          data-parent-id="{{ q['id'] }}"
+                          rows="4"></textarea>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 네비게이션 -->
+    <div class="interview-nav" id="interview-nav" style="display:none;">
+        <button class="btn btn-outline" id="btn-prev" disabled>이전</button>
+        <div class="nav-right">
+            <button class="btn btn-outline btn-small" id="btn-deepen" title="AI가 더 구체적인 질문을 해 드립니다">심화 질문</button>
+            <button class="btn" id="btn-next">다음</button>
+        </div>
+    </div>
+
+    <!-- 완료 패널 -->
+    <div class="complete-panel" id="complete-panel" style="display: none;">
+        <h2>인터뷰 완료</h2>
+
+        <!-- 충분성 판단 결과 -->
+        <div class="sufficiency-result" id="sufficiency-result" style="display:none;">
+            <div class="sufficiency-status" id="sufficiency-status"></div>
+            <div class="sufficiency-suggestion" id="sufficiency-suggestion"></div>
+        </div>
+
+        <p>이 챕터의 모든 질문에 답변하셨습니다.</p>
+        <p>이제 AI가 답변을 바탕으로 자서전 초안을 작성하고,<br>
+        Harness 4개 루브릭으로 품질을 평가한 후,<br>
+        기준 미달 시 자동으로 개선합니다.</p>
+
+        <div class="complete-actions">
+            <button class="btn btn-large" id="btn-generate-evaluate">
+                AI 초안 생성 + 평가 파이프라인 실행
+            </button>
+            <a href="{{ url_for('editor.chapter_editor', project_id=project['id'], chapter_id=chapter['id']) }}"
+               class="btn btn-outline">에디터로 이동 (수동 작성)</a>
+            <a href="{{ url_for('project.overview', project_id=project['id']) }}"
+               class="btn btn-outline">대시보드로 돌아가기</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

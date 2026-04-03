@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+database/autobiography.db
+.env
+cookies.txt
+resp.html
+*.output
+.claude/

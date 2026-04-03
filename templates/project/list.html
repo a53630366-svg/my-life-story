@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}내 프로젝트 - 내 인생 이야기{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>내 자서전 프로젝트</h1>
+        <a href="{{ url_for('project.new_project') }}" class="btn">새 자서전 시작하기</a>
+    </div>
+
+    {% if projects %}
+        <div class="project-grid">
+            {% for p in projects %}
+                <a href="{{ url_for('project.overview', project_id=p['id']) }}" class="project-card">
+                    <h2 class="project-title">{{ p['title'] }}</h2>
+                    <p class="project-author">{{ p['author_name'] }}</p>
+                    {% if p['birth_year'] %}
+                        <p class="project-year">{{ p['birth_year'] }}년생</p>
+                    {% endif %}
+                    <p class="project-date">{{ p['updated_at'] }}</p>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="empty-text">아직 시작한 자서전이 없습니다.</p>
+            <p class="empty-sub">첫 번째 자서전을 시작해 보세요.</p>
+            <a href="{{ url_for('project.new_project') }}" class="btn">새 자서전 시작하기</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

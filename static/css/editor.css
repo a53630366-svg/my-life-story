@@ -1,0 +1,258 @@
+/* === 에디터 레이아웃 === */
+.editor-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 60px);
+}
+
+/* 상단 바 */
+.editor-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.editor-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.editor-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.editor-chapter-label {
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 500;
+}
+.editor-title {
+    font-size: 18px;
+    font-weight: 500;
+}
+.version-select {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: var(--font-sans);
+    background: #fff;
+    max-width: 300px;
+}
+
+/* 본문 영역 */
+.editor-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* 메인 에디터 */
+.editor-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto;
+}
+.editor-textarea {
+    width: 100%;
+    flex: 1;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-family: var(--font-sans);
+    line-height: 2;
+    resize: none;
+    background: #FFFFFF;
+}
+.editor-textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-pale);
+}
+.editor-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    text-align: center;
+    gap: 16px;
+    color: var(--text-light);
+    font-size: 16px;
+}
+
+/* AI 패널 */
+.ai-panel {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+}
+.ai-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--primary-pale);
+}
+.ai-section {
+    margin-bottom: 24px;
+}
+.ai-section h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+}
+.ai-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+.ai-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: var(--font-sans);
+    margin-bottom: 8px;
+}
+.ai-input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+.tone-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.tone-buttons .btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 6px 8px;
+    font-size: 13px;
+}
+.ai-unavailable {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.text-muted { color: var(--text-muted); font-size: 14px; }
+
+.editor-theme {
+    font-size: 12px;
+    color: var(--primary);
+    background: var(--primary-pale);
+    padding: 2px 10px;
+    border-radius: 12px;
+}
+
+/* === Harness 평가 패널 === */
+.eval-panel {
+    margin-top: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px 24px;
+}
+.eval-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.eval-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary);
+}
+.eval-verdict {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 16px;
+}
+.verdict-pass {
+    background: #E8F5E9;
+    color: var(--success);
+}
+.verdict-fail {
+    background: #FFEBEE;
+    color: var(--error);
+}
+.eval-rubrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.eval-rubric {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+.rubric-label {
+    min-width: 90px;
+    color: var(--text-light);
+}
+.rubric-score {
+    min-width: 50px;
+    font-weight: 600;
+    text-align: right;
+}
+.rubric-bar {
+    flex: 1;
+    height: 6px;
+    background: #EDEDED;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.rubric-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s;
+    background: var(--primary);
+}
+.eval-note {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #FFF8E1;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: #795548;
+    line-height: 1.6;
+    border-left: 3px solid var(--warning);
+}
+.eval-actions {
+    margin-top: 12px;
+    text-align: right;
+}
+
+/* 반응형 */
+@media (max-width: 900px) {
+    .editor-body {
+        flex-direction: column;
+    }
+    .ai-panel {
+        width: 100%;
+        min-width: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        max-height: 300px;
+    }
+}

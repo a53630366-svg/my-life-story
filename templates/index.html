@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}내 인생 이야기 - 자서전 작성 도우미{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">당신의 소중한 인생 이야기를<br>기록하세요</h1>
+        <p class="hero-subtitle">
+            구조화된 인터뷰와 AI의 도움으로<br>
+            누구나 자신만의 자서전을 완성할 수 있습니다
+        </p>
+        {% if logged_in %}
+            <a href="{{ url_for('project.list_projects') }}" class="btn btn-large">내 프로젝트 보기</a>
+        {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-large">시작하기</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="steps-section">
+    <h2 class="section-title">세 단계로 완성하는 나의 자서전</h2>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h3 class="step-title">인터뷰</h3>
+            <p class="step-desc">
+                7개 챕터, 35개의 질문이<br>
+                당신의 인생 이야기를<br>
+                체계적으로 이끌어 냅니다
+            </p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h3 class="step-title">AI 글쓰기</h3>
+            <p class="step-desc">
+                답변을 바탕으로 AI가<br>
+                자서전 초안을 작성하고<br>
+                4개 루브릭으로 품질을 평가합니다
+            </p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h3 class="step-title">편집과 완성</h3>
+            <p class="step-desc">
+                에디터에서 직접 수정하고<br>
+                AI의 도움으로 문장을 다듬어<br>
+                나만의 자서전을 완성합니다
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="chapters-preview">
+    <h2 class="section-title">인생의 7가지 장면</h2>
+    <div class="chapter-list-preview">
+        <div class="chapter-tag">유년기</div>
+        <div class="chapter-tag">청소년기</div>
+        <div class="chapter-tag">청년기</div>
+        <div class="chapter-tag">도전기</div>
+        <div class="chapter-tag">성장기</div>
+        <div class="chapter-tag">성숙기</div>
+        <div class="chapter-tag">유산</div>
+    </div>
+</section>
+{% endblock %}

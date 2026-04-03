@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ project['title'] }} - 내 인생 이야기{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="project-header">
+        <div>
+            <h1>{{ project['title'] }}</h1>
+            <p class="project-meta">저자: {{ project['author_name'] }}
+                {% if project['birth_year'] %} | {{ project['birth_year'] }}년생{% endif %}
+                | {{ {'family':'가족 기록','community':'교회/공동체 헌정','publish':'출판 계획','personal':'개인 성찰'}.get(project['purpose'], '') }}
+            </p>
+        </div>
+        <div class="project-actions">
+            <a href="{{ url_for('editor.preview', project_id=project['id']) }}" class="btn btn-outline">전체 미리보기</a>
+            <a href="{{ url_for('export.export_page', project_id=project['id']) }}" class="btn btn-outline">내보내기</a>
+        </div>
+    </div>
+
+    <!-- Harness 파이프라인 안내 -->
+    <div class="pipeline-info">
+        <p>각 챕터: 인터뷰 → AI 초안 생성 → Harness 4개 루브릭 평가 → 자동 개선 → 승인</p>
+    </div>
+
+    <div class="chapters-grid">
+        {% for ch in chapters %}
+            <div class="chapter-card chapter-{{ ch['status'] }}">
+                <div class="chapter-number">제{{ ch['chapter_number'] }}장</div>
+                <h2 class="chapter-title">{{ ch['title'] }}</h2>
+                {% if ch['core_theme'] %}
+                    <span class="chapter-theme-tag">{{ ch['core_theme'] }}</span>
+                {% endif %}
+                <p class="chapter-desc">{{ ch['description'] }}</p>
+
+                <div class="chapter-progress">
+                    {% set pct = ((ch['answered_questions'] / ch['total_questions']) * 100) | int if ch['total_questions'] > 0 else 0 %}
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ pct }}%"></div>
+                    </div>
+                    <span class="progress-text">{{ ch['answered_questions'] }}/{{ ch['total_questions'] }} 답변</span>
+                </div>
+
+                <!-- Harness 평가 상태 -->
+                {% if ch['last_verdict'] %}
+                    <div class="chapter-verdict">
+                        {% if ch['last_verdict'] == '승인' %}
+                            <span class="verdict-badge verdict-pass">승인</span>
+                        {% else %}
+                            <span class="verdict-badge verdict-fail">보완 필요</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="chapter-actions">
+                    <a href="{{ url_for('interview.session_page', project_id=project['id'], chapter_id=ch['id']) }}"
+                       class="btn btn-small">
+                        {% if ch['answered_questions'] == 0 %}인터뷰 시작{% else %}인터뷰 계속{% endif %}
+                    </a>
+                    {% if ch['draft_count'] > 0 %}
+                        <a href="{{ url_for('editor.chapter_editor', project_id=project['id'], chapter_id=ch['id']) }}"
+                           class="btn btn-small btn-outline">글 편집</a>
+                    {% elif ch['answered_questions'] > 0 %}
+                        <a href="{{ url_for('editor.chapter_editor', project_id=project['id'], chapter_id=ch['id']) }}"
+                           class="btn btn-small btn-outline">AI 파이프라인</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- 서문/에필로그 -->
+    <div class="special-sections">
+        <h2 class="section-subtitle">서문 / 에필로그</h2>
+        <div class="special-grid">
+            <div class="special-card">
+                <h3>서문</h3>
+                <p>전체 자서전의 서문을 AI가 작성합니다.</p>
+                <button class="btn btn-small btn-outline" id="btn-preface"
+                        onclick="generateSpecial('preface')">서문 써줘</button>
+                <div class="special-content" id="preface-content"></div>
+            </div>
+            <div class="special-card">
+                <h3>에필로그</h3>
+                <p>전체 자서전의 맺는 글을 AI가 작성합니다.</p>
+                <button class="btn btn-small btn-outline" id="btn-epilogue"
+                        onclick="generateSpecial('epilogue')">에필로그 써줘</button>
+                <div class="special-content" id="epilogue-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="danger-zone">
+        <form method="POST" action="{{ url_for('project.delete_project', project_id=project['id']) }}"
+              onsubmit="return confirm('정말 이 자서전을 삭제하시겠습니까? 모든 내용이 사라집니다.')">
+            <button type="submit" class="btn btn-danger btn-small">프로젝트 삭제</button>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script>
+function generateSpecial(type) {
+    var btn = document.getElementById('btn-' + type);
+    var contentEl = document.getElementById(type + '-content');
+    btn.disabled = true;
+    btn.textContent = '생성 중...';
+    showLoading('AI가 ' + (type === 'preface' ? '서문' : '에필로그') + '을 작성하고 있습니다...');
+
+    fetchAPI('/api/ai/' + type, {
+        method: 'POST',
+        body: JSON.stringify({ project_id: {{ project['id'] }} })
+    }).then(function(data) {
+        hideLoading();
+        contentEl.textContent = data.content;
+        contentEl.style.display = 'block';
+        btn.textContent = '다시 생성';
+        btn.disabled = false;
+    }).catch(function(err) {
+        hideLoading();
+        alert(err.message);
+        btn.textContent = type === 'preface' ? '서문 써줘' : '에필로그 써줘';
+        btn.disabled = false;
+    });
+}
+</script>
+{% endblock %}
